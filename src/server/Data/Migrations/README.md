@@ -1,0 +1,1 @@
+This college demo creates its SQLite schema from `CeldDbContext` with EF Core `EnsureCreated` on startup. For a deployed application, replace this with checked-in EF Core migrations and a deliberate schema-upgrade process.

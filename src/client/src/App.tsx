@@ -1,0 +1,259 @@
+import { FormEvent, useEffect, useState } from 'react';
+
+type Actor = { id: string; name: string; role: 'Student' | 'Staff' };
+type Equipment = {
+  id: number;
+  assetCode: string;
+  name: string;
+  category: string;
+  description: string;
+  isAvailable: boolean;
+};
+type HistoryEntry = { status: string; actorName: string; occurredAtUtc: string };
+type Reservation = {
+  id: number;
+  equipmentItemId: number;
+  equipmentName: string;
+  assetCode: string;
+  studentName: string;
+  status: string;
+  createdAtUtc: string;
+  history: HistoryEntry[];
+};
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, { ...init, credentials: 'include' });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { error?: string } | null;
+    throw new Error(body?.error ?? `Request failed (${response.status}).`);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+function App() {
+  const [actor, setActor] = useState<Actor | null>(null);
+  const [csrfToken, setCsrfToken] = useState('');
+  const [equipment, setEquipment] = useState<Equipment[]>([]);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All equipment');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function loadData(currentActor: Actor | null) {
+    const [items, currentReservations] = await Promise.all([
+      request<Equipment[]>(`/api/equipment?q=${encodeURIComponent(search)}&category=${encodeURIComponent(category === 'All equipment' ? '' : category)}`),
+      currentActor
+        ? request<Reservation[]>(currentActor.role === 'Staff' ? '/api/staff/reservations' : '/api/reservations/mine')
+        : Promise.resolve([])
+    ]);
+    setEquipment(items);
+    setReservations(currentReservations);
+  }
+
+  useEffect(() => {
+    async function initialize() {
+      const token = await request<{ token: string }>('/api/auth/csrf');
+      setCsrfToken(token.token);
+      let currentActor: Actor | null = null;
+      try {
+        currentActor = await request<Actor>('/api/auth/me');
+      } catch {
+        currentActor = null;
+      }
+      setActor(currentActor);
+      await loadData(currentActor);
+    }
+
+    initialize().catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Could not load CELD.'));
+  }, []);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    const form = new FormData(event.currentTarget);
+    try {
+      const user = await request<Actor>('/api/auth/sign-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+        body: JSON.stringify({ email: form.get('email'), password: form.get('password') })
+      });
+      const refreshedCsrf = await request<{ token: string }>('/api/auth/csrf');
+      setCsrfToken(refreshedCsrf.token);
+      setActor(user);
+      await loadData(user);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Sign in failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    setBusy(true);
+    setError('');
+    try {
+      await request('/api/auth/sign-out', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrfToken } });
+      const refreshedCsrf = await request<{ token: string }>('/api/auth/csrf');
+      setCsrfToken(refreshedCsrf.token);
+      setActor(null);
+      setReservations([]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Sign out failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function mutate(path: string, method: 'POST', body?: object) {
+    setBusy(true);
+    setError('');
+    try {
+      await request(path, {
+        method,
+        headers: {
+          'X-CSRF-TOKEN': csrfToken,
+          ...(body ? { 'Content-Type': 'application/json' } : {})
+        },
+        ...(body ? { body: JSON.stringify(body) } : {})
+      });
+      await loadData(actor);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The action could not be completed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function searchEquipment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    try {
+      await loadData(actor);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Search failed.');
+    }
+  }
+
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="/" aria-label="CELD home">
+          <span className="brand-mark">C</span>
+          <span>CELD<span className="brand-subtitle">Equipment lending desk</span></span>
+        </a>
+        <div className="account-area">
+          {actor ? (
+            <>
+              <span className="account-name">{actor.name}<small>{actor.role}</small></span>
+              <button className="button button-outline" disabled={busy} onClick={signOut}>Sign out</button>
+            </>
+          ) : <span className="guest-label">Campus equipment catalogue</span>}
+        </div>
+      </header>
+
+      <section className="intro-row">
+        <div>
+          <p className="eyebrow">CAMPUS EQUIPMENT LIBRARY</p>
+          <h1>Find what you need.<br /><span>Get back to making.</span></h1>
+        </div>
+        <p className="intro-copy">Browse available equipment, reserve it for your work, and keep every hand-off accounted for.</p>
+      </section>
+
+      {error && <div className="notice" role="alert">{error}</div>}
+
+      <div className="workspace-grid">
+        <section className="catalog-section" aria-labelledby="catalog-heading">
+          <div className="section-heading">
+            <div><p className="eyebrow">THE COLLECTION</p><h2 id="catalog-heading">Equipment</h2></div>
+            <span className="item-count">{equipment.length} items</span>
+          </div>
+
+          <form className="filters" onSubmit={searchEquipment}>
+            <label className="search-box">
+              <span className="sr-only">Search equipment</span>
+              <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search name or asset code" />
+            </label>
+            <label>
+              <span className="sr-only">Filter by category</span>
+              <select value={category} onChange={event => setCategory(event.target.value)}>
+                <option>All equipment</option>
+                <option>Audio</option>
+                <option>Camera</option>
+                <option>Support</option>
+              </select>
+            </label>
+            <button className="button button-dark" type="submit">Search</button>
+          </form>
+
+          <div className="equipment-list">
+            {equipment.map(item => (
+              <article className="equipment-row" key={item.id}>
+                <div className="equipment-symbol" aria-hidden="true">{item.category.slice(0, 1)}</div>
+                <div className="equipment-info">
+                  <div className="equipment-title"><h3>{item.name}</h3><span className={`availability ${item.isAvailable ? 'is-available' : 'is-unavailable'}`}>{item.isAvailable ? 'Available' : 'On loan'}</span></div>
+                  <p>{item.description}</p>
+                  <span className="asset-label">{item.assetCode} <i /> {item.category}</span>
+                </div>
+                {actor?.role === 'Student' && (
+                  <button className="button button-reserve" disabled={busy || !item.isAvailable} onClick={() => mutate('/api/reservations', 'POST', { equipmentItemId: item.id })}>
+                    Reserve
+                  </button>
+                )}
+              </article>
+            ))}
+            {equipment.length === 0 && <p className="empty-state">No equipment matches this search.</p>}
+          </div>
+        </section>
+
+        <aside className="side-panel">
+          {!actor ? (
+            <section className="sign-in-panel">
+              <p className="eyebrow">MEMBER ACCESS</p>
+              <h2>Sign in</h2>
+              <p className="panel-copy">Students can reserve equipment. Staff can record collection and returns.</p>
+              <form className="sign-in-form" onSubmit={signIn}>
+                <label>Email<input name="email" type="email" autoComplete="username" required placeholder="you@campus.edu" /></label>
+                <label>Password<input name="password" type="password" autoComplete="current-password" required placeholder="Your password" /></label>
+                <button className="button button-accent" type="submit" disabled={busy}>Sign in <span aria-hidden="true">↗</span></button>
+              </form>
+              <div className="demo-login"><strong>Demo accounts</strong><span>student@celd.edu · Student123!</span><span>staff@celd.edu · Staff123!</span></div>
+            </section>
+          ) : (
+            <section className="reservation-panel">
+              <div className="section-heading side-heading">
+                <div><p className="eyebrow">{actor.role === 'Staff' ? 'LENDING DESK' : 'YOUR ACCOUNT'}</p><h2>{actor.role === 'Staff' ? 'Reservations' : 'My reservations'}</h2></div>
+                <span className="item-count">{reservations.length}</span>
+              </div>
+              {reservations.length === 0 && <p className="empty-state">{actor.role === 'Staff' ? 'No reservations yet.' : 'You have no reservations yet.'}</p>}
+              <div className="reservation-list">
+                {reservations.map(reservation => (
+                  <article className="reservation-row" key={reservation.id}>
+                    <div className="reservation-topline"><strong>{reservation.equipmentName}</strong><span className={`status status-${reservation.status.toLowerCase()}`}>{reservation.status}</span></div>
+                    <span className="asset-label">{reservation.assetCode}{actor.role === 'Staff' ? ` · ${reservation.studentName}` : ''}</span>
+                    <div className="history-line">{reservation.history.map(event => `${event.status} · ${event.actorName}`).join('  →  ')}</div>
+                    {actor.role === 'Student' && reservation.status === 'Reserved' && (
+                      <button className="text-action" disabled={busy} onClick={() => mutate(`/api/reservations/${reservation.id}/cancel`, 'POST')}>Cancel reservation</button>
+                    )}
+                    {actor.role === 'Staff' && reservation.status === 'Reserved' && (
+                      <button className="text-action" disabled={busy} onClick={() => mutate(`/api/staff/reservations/${reservation.id}/pickup`, 'POST')}>Record pickup</button>
+                    )}
+                    {actor.role === 'Staff' && reservation.status === 'CheckedOut' && (
+                      <button className="text-action" disabled={busy} onClick={() => mutate(`/api/staff/reservations/${reservation.id}/return`, 'POST')}>Record return</button>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+          <div className="side-note"><span className="note-mark">i</span><p>Every reservation follows a recorded lifecycle. Ask the lending desk if you need help with an item.</p></div>
+        </aside>
+      </div>
+      <footer className="footer"><span>CELD · Campus Equipment Lending Desk</span><span>Student project · Data-first CRUD</span></footer>
+    </main>
+  );
+}
+
+export default App;

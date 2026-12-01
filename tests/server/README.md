@@ -1,0 +1,3 @@
+# Server Checks
+
+Run `dotnet build CELD.sln` to compile the API. For a manual persistence check, reserve an item as the demo student, refresh the page, and confirm the reservation and Reserved history event remain. Then try the same item from another student session; the API must reject the duplicate. Use the staff account to record pickup and return, and confirm that repeated or out-of-order transitions fail.
