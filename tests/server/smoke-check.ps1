@@ -25,13 +25,13 @@ function Assert-Status([scriptblock]$Request, [int]$ExpectedStatus) {
 
 Push-Location $workspace
 try {
-	dotnet build CELD.sln
+	dotnet build CELD.csproj
 	if ($LASTEXITCODE -ne 0) {
 		throw 'The CELD solution did not build.'
 	}
 
 	$server = Start-Process -FilePath dotnet `
-		-ArgumentList @('src/server/bin/Debug/net9.0/CELD.Server.dll', '--urls', 'http://localhost:5000') `
+		-ArgumentList @('bin/Debug/net9.0/CELD.dll', '--urls', 'http://localhost:5000') `
 		-PassThru -NoNewWindow
 
 	try {
@@ -50,14 +50,10 @@ try {
 		}
 
 		$studentSession = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-		$csrf = Invoke-RestMethod 'http://localhost:5000/api/auth/csrf' -WebSession $studentSession
-		$studentHeaders = @{ 'X-CSRF-TOKEN' = $csrf.token }
 		$studentLogin = @{ email = 'student@celd.edu'; password = 'Student123!' } | ConvertTo-Json
 		Invoke-RestMethod 'http://localhost:5000/api/auth/sign-in' `
-			-Method Post -WebSession $studentSession -Headers $studentHeaders `
+			-Method Post -WebSession $studentSession `
 			-ContentType 'application/json' -Body $studentLogin | Out-Null
-		$csrf = Invoke-RestMethod 'http://localhost:5000/api/auth/csrf' -WebSession $studentSession
-		$studentHeaders = @{ 'X-CSRF-TOKEN' = $csrf.token }
 
 		Assert-Status {
 			Invoke-RestMethod 'http://localhost:5000/api/staff/reservations' -WebSession $studentSession
@@ -72,7 +68,7 @@ try {
 		$equipmentItemId = [int](@($availableItems | ForEach-Object { $_.id })[0])
 		$reserveBody = @{ equipmentItemId = $equipmentItemId } | ConvertTo-Json
 		$reservation = Invoke-RestMethod 'http://localhost:5000/api/reservations' `
-			-Method Post -WebSession $studentSession -Headers $studentHeaders `
+			-Method Post -WebSession $studentSession `
 			-ContentType 'application/json' -Body $reserveBody
 		if ($reservation.status -ne 'Reserved' -or $reservation.history.Count -ne 1) {
 			throw 'Reservation and initial history were not persisted.'
@@ -80,54 +76,50 @@ try {
 
 		Assert-Status {
 			Invoke-RestMethod 'http://localhost:5000/api/reservations' `
-				-Method Post -WebSession $studentSession -Headers $studentHeaders `
+				-Method Post -WebSession $studentSession `
 				-ContentType 'application/json' -Body $reserveBody
 		} 409
 
 		Assert-Status {
 			Invoke-RestMethod 'http://localhost:5000/api/reservations' `
-				-Method Post -WebSession $studentSession -Headers $studentHeaders `
+				-Method Post -WebSession $studentSession `
 				-ContentType 'application/json' -Body '{"equipmentItemId":[]}'
 		} 400
 
 		$staffSession = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-		$staffCsrf = Invoke-RestMethod 'http://localhost:5000/api/auth/csrf' -WebSession $staffSession
-		$staffHeaders = @{ 'X-CSRF-TOKEN' = $staffCsrf.token }
 		$staffLogin = @{ email = 'staff@celd.edu'; password = 'Staff123!' } | ConvertTo-Json
 		Invoke-RestMethod 'http://localhost:5000/api/auth/sign-in' `
-			-Method Post -WebSession $staffSession -Headers $staffHeaders `
+			-Method Post -WebSession $staffSession `
 			-ContentType 'application/json' -Body $staffLogin | Out-Null
-		$staffCsrf = Invoke-RestMethod 'http://localhost:5000/api/auth/csrf' -WebSession $staffSession
-		$staffHeaders = @{ 'X-CSRF-TOKEN' = $staffCsrf.token }
 
 		$pickup = Invoke-RestMethod "http://localhost:5000/api/staff/reservations/$($reservation.id)/pickup" `
-			-Method Post -WebSession $staffSession -Headers $staffHeaders
+			-Method Post -WebSession $staffSession
 		if ($pickup.status -ne 'CheckedOut' -or $pickup.history.Count -ne 2) {
 			throw 'Pickup state and history were not saved together.'
 		}
 
 		$returned = Invoke-RestMethod "http://localhost:5000/api/staff/reservations/$($reservation.id)/return" `
-			-Method Post -WebSession $staffSession -Headers $staffHeaders
+			-Method Post -WebSession $staffSession
 		if ($returned.status -ne 'Returned' -or $returned.history.Count -ne 3) {
 			throw 'Return state and history were not saved together.'
 		}
 
 		Assert-Status {
 			Invoke-RestMethod "http://localhost:5000/api/staff/reservations/$($reservation.id)/return" `
-				-Method Post -WebSession $staffSession -Headers $staffHeaders
+				-Method Post -WebSession $staffSession
 		} 409
 
 		$cancelBody = @{ equipmentItemId = $equipmentItemId } | ConvertTo-Json
 		$cancelReservation = Invoke-RestMethod 'http://localhost:5000/api/reservations' `
-			-Method Post -WebSession $studentSession -Headers $studentHeaders `
+			-Method Post -WebSession $studentSession `
 			-ContentType 'application/json' -Body $cancelBody
 		$cancelled = Invoke-RestMethod "http://localhost:5000/api/reservations/$($cancelReservation.id)/cancel" `
-			-Method Post -WebSession $studentSession -Headers $studentHeaders
+			-Method Post -WebSession $studentSession
 		if ($cancelled.status -ne 'Cancelled' -or $cancelled.history.Count -ne 2) {
 			throw 'Cancellation state and history were not saved together.'
 		}
 
-		Write-Output 'PASS: authentication, role checks, CSRF, reservation uniqueness, cancellation, pickup, return, and history persistence.'
+		Write-Output 'PASS: cookie authentication, role checks, reservation uniqueness, cancellation, pickup, return, and history persistence.'
 	}
 	finally {
 		if ($server -and -not $server.HasExited) {

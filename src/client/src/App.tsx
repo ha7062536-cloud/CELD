@@ -33,7 +33,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 function App() {
   const [actor, setActor] = useState<Actor | null>(null);
-  const [csrfToken, setCsrfToken] = useState('');
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [search, setSearch] = useState('');
@@ -54,8 +53,6 @@ function App() {
 
   useEffect(() => {
     async function initialize() {
-      const token = await request<{ token: string }>('/api/auth/csrf');
-      setCsrfToken(token.token);
       let currentActor: Actor | null = null;
       try {
         currentActor = await request<Actor>('/api/auth/me');
@@ -77,11 +74,9 @@ function App() {
     try {
       const user = await request<Actor>('/api/auth/sign-in', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: form.get('email'), password: form.get('password') })
       });
-      const refreshedCsrf = await request<{ token: string }>('/api/auth/csrf');
-      setCsrfToken(refreshedCsrf.token);
       setActor(user);
       await loadData(user);
     } catch (cause) {
@@ -95,9 +90,7 @@ function App() {
     setBusy(true);
     setError('');
     try {
-      await request('/api/auth/sign-out', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrfToken } });
-      const refreshedCsrf = await request<{ token: string }>('/api/auth/csrf');
-      setCsrfToken(refreshedCsrf.token);
+      await request('/api/auth/sign-out', { method: 'POST' });
       setActor(null);
       setReservations([]);
     } catch (cause) {
@@ -113,10 +106,7 @@ function App() {
     try {
       await request(path, {
         method,
-        headers: {
-          'X-CSRF-TOKEN': csrfToken,
-          ...(body ? { 'Content-Type': 'application/json' } : {})
-        },
+        headers: body ? { 'Content-Type': 'application/json' } : {},
         ...(body ? { body: JSON.stringify(body) } : {})
       });
       await loadData(actor);

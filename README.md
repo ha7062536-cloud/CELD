@@ -19,7 +19,7 @@ Demo accounts:
 | Student | `student@celd.edu` | `Student123!` |
 | Staff | `staff@celd.edu` | `Staff123!` |
 
-Students can browse, reserve, view and cancel their own reservations. Staff can view all reservations and record pickup and return. State changes require the current role, valid CSRF token, legal status transition, and a version-matched database update. SQLite has a filtered unique index that prevents two active reservations for the same item.
+Students can browse, reserve, view and cancel their own reservations. Staff can view all reservations and record pickup and return. State changes require the current role, a legal status transition, and a version-matched database update. SQLite has a filtered unique index that prevents two active reservations for the same item.
 
 The frontend is React/TypeScript with HTML and CSS. Java is not required for this project. No VS Code extension is needed; install the .NET SDK and Node.js runtimes if they are not already on your computer.
 

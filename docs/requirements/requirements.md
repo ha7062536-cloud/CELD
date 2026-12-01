@@ -10,4 +10,3 @@ Core behavior:
 - Equipment is unavailable while Reserved or CheckedOut.
 - Reservation state and its actor/UTC history event are saved in one EF Core unit of work and database transaction.
 - SQLite enforces at most one active reservation per physical item; stale reservation updates use an EF concurrency token.
-- Cookie-authenticated writes require an antiforgery token.

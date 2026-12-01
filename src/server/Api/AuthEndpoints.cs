@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Celd.Server.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.EntityFrameworkCore;
 
 namespace Celd.Server.Api;
@@ -11,12 +10,6 @@ public static class AuthEndpoints
 {
 	public static void MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
 	{
-		endpoints.MapGet("/api/auth/csrf", (HttpContext context, IAntiforgery antiforgery) =>
-		{
-			var tokens = antiforgery.GetAndStoreTokens(context);
-			return Results.Ok(new { token = tokens.RequestToken });
-		});
-
 		endpoints.MapGet("/api/auth/me", (HttpContext context) => Results.Ok(new
 		{
 			id = context.User.FindFirstValue(ClaimTypes.NameIdentifier),

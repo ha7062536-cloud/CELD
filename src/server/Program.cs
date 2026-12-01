@@ -4,7 +4,6 @@ using Celd.Server.Data.History;
 using Celd.Server.Data.Items;
 using Celd.Server.Data.Reservations;
 using Celd.Server.Infrastructure;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,7 +26,6 @@ Directory.CreateDirectory(databaseDirectory);
 builder.Services.AddDbContext<CeldDbContext>(options =>
 	options.UseSqlite(builder.Configuration.GetConnectionString("CeldDatabase")
 		?? $"Data Source={Path.Combine(databaseDirectory, "celd.db")}"));
-builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
 		.AddCookie(options =>
 		{
@@ -60,30 +58,6 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapFallbackToFile("index.html");
 app.UseAuthentication();
-app.Use(async (context, next) =>
-{
-	var isWrite = HttpMethods.IsPost(context.Request.Method)
-			|| HttpMethods.IsPut(context.Request.Method)
-			|| HttpMethods.IsPatch(context.Request.Method)
-			|| HttpMethods.IsDelete(context.Request.Method);
-
-	if (isWrite && context.Request.Path.StartsWithSegments("/api"))
-	{
-		var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
-		try
-		{
-			await antiforgery.ValidateRequestAsync(context);
-		}
-		catch (AntiforgeryValidationException)
-		{
-			context.Response.StatusCode = StatusCodes.Status400BadRequest;
-			await context.Response.WriteAsJsonAsync(new { error = "A valid CSRF token is required." });
-			return;
-		}
-	}
-
-	await next();
-});
 app.UseAuthorization();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
