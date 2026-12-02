@@ -10,6 +10,7 @@ COPY . .
 RUN apt-get update && apt-get install -y curl
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
 RUN apt-get install -y nodejs
+RUN npm ci
 
 # Build React and ASP.NET Core
 RUN dotnet publish CELD.csproj -c Release -o /app/publish
