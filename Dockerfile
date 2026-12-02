@@ -3,16 +3,21 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /app
 
-# Copy project files
+# Install Node.js 20
+RUN apt-get update \
+    && apt-get install -y curl \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy source code
 COPY . .
 
-# Install Node.js for React build
-RUN apt-get update && apt-get install -y curl
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
-RUN apt-get install -y nodejs
+# Install frontend dependencies and build React
 RUN npm ci
+RUN npm run build
 
-# Build React and ASP.NET Core
+# Publish ASP.NET Core
 RUN dotnet publish CELD.csproj -c Release -o /app/publish
 
 # Runtime stage
@@ -21,7 +26,11 @@ WORKDIR /app
 
 COPY --from=build /app/publish .
 
+# Explicitly copy React files to the web root
+COPY --from=build /app/src/server/wwwroot ./wwwroot
+
 ENV ASPNETCORE_URLS=http://0.0.0.0:10000
 EXPOSE 10000
 
 ENTRYPOINT ["dotnet", "CELD.dll"]
+
