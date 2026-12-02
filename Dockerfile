@@ -16,22 +16,30 @@ COPY . .
 # Install React dependencies
 RUN npm ci
 
-# Publish ASP.NET Core and build React
+# Build and publish the application
 RUN dotnet publish CELD.csproj -c Release -o /app/publish
+
+# Verify that React generated index.html
+RUN test -f /app/src/server/wwwroot/index.html
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 
 WORKDIR /app
 
+# Copy .NET application
 COPY --from=build /app/publish .
 
-# Copy React files to the directory expected by Program.cs
-COPY --from=build /app/src/server/wwwroot ./src/server/wwwroot
+# Copy React frontend to standard ASP.NET wwwroot
+COPY --from=build /app/src/server/wwwroot ./wwwroot
+
+# Verify frontend exists in final image
+RUN test -f /app/wwwroot/index.html
 
 ENV ASPNETCORE_URLS=http://0.0.0.0:10000
 
 EXPOSE 10000
 
 ENTRYPOINT ["dotnet", "CELD.dll"]
+
 
