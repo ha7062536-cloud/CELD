@@ -1,0 +1,10 @@
+
+services:
+  - type: web
+    name: celd-demo
+    runtime: docker
+    plan: free
+    branch: deployment/render-setup
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
