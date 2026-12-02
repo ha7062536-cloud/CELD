@@ -1,7 +1,4 @@
 
-# =========================
-# BUILD STAGE
-# =========================
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 
 WORKDIR /app
@@ -19,26 +16,22 @@ COPY . .
 # Install React dependencies
 RUN npm ci
 
-# Publish ASP.NET Core
-# The CELD.csproj target builds the React frontend
+# Publish ASP.NET Core and build React
 RUN dotnet publish CELD.csproj -c Release -o /app/publish
 
-# =========================
-# RUNTIME STAGE
-# =========================
+# Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 
 WORKDIR /app
 
-# Copy published .NET application
 COPY --from=build /app/publish .
 
-# Copy React frontend to the directory expected by Program.cs
+# Copy React files to the directory expected by Program.cs
 COPY --from=build /app/src/server/wwwroot ./src/server/wwwroot
 
-# Render configuration
 ENV ASPNETCORE_URLS=http://0.0.0.0:10000
 
 EXPOSE 10000
 
 ENTRYPOINT ["dotnet", "CELD.dll"]
+
