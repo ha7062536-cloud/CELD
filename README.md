@@ -6,6 +6,8 @@ Small campus equipment lending demo using ASP.NET Core, EF Core with SQLite, and
 
 Install the .NET 9 SDK and Node.js 20 or newer. From this folder, run:
 
+Make sure to have aspnetcore-runtime-9.0.23-win-x64, dotnet-runtime-9.0.23-win-x64 and dotnet-sdk-11.0.100-win-x64. Y si Microsoft es un dolor.
+
 ```powershell
 dotnet run
 ```
