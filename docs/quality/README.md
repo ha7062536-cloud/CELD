@@ -19,10 +19,10 @@ The server test project includes atomic history-write failure verification and p
 ## Verified GitHub Actions run
 
 - Workflow: CELD quality gates.
-- Latest verified run: #43.
+- Latest verified run on main: #48.
 - Result: successful.
-- Verified documentation revision SHA: `471027403e7014a8c59b3d5c118a402b3e8cfe1a`.
-- Workflow evidence: https://github.com/ha7062536-cloud/CELD/actions/runs/47552779709
+- Verified documentation revision SHA: `f236b13528bb481cc225307c19e97d6013dfa7ee`.
+- Workflow evidence: https://github.com/ha7062536-cloud/CELD/actions/runs/47557359029
 - Frontend dependency installation (`npm ci`): passed.
 - TypeScript type-check (`npm run typecheck`): passed.
 - Locked .NET dependency restore: passed.
@@ -30,8 +30,9 @@ The server test project includes atomic history-write failure verification and p
 - API acceptance checks: passed.
 - All workflow steps completed successfully.
 
-This run verifies the documentation revision. It does not represent a new application deployment. The last team-confirmed deployed application revision remains `1e879e4abe1df865b3002c4029c149232dcb7b0f`.
+The controlled CI failure and recovery demonstration was performed separately on branch `demo/ci-failure-recovery`: run #46 failed intentionally, and run #47 passed after the deliberate failure step was removed. The demonstration branch was not merged into `main`.
 
+This run verifies the documentation revision. It does not represent a new application deployment. The last team-confirmed deployed application revision remains `1e879e4abe1df865b3002c4029c149232dcb7b0f`.
 ## Deployment verification
 
 - Platform: Render.
