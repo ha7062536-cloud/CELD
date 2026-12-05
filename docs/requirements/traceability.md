@@ -77,22 +77,33 @@ This matrix maps the proposed CELD SRS v1.1.1 to implementation and repeatable c
 
 ### Verified release
 
-- GitHub Actions workflow run: #21 — successful.
-- Verified commit SHA: `0c6266ff01f2b58fddbd258b74cc4b33dfa209cd`.
+- Repository: https://github.com/ha7062536-cloud/CELD
+- Deployment URL: https://celd-demo.onrender.com
+- Deployment platform: Render (`celd-demo`).
+- Deployment status: Live.
+- GitHub branch: `main`.
+- Final verified commit SHA: `87a12380fe5bd6713612be920eeabe9e876f8222`.
+- GitHub Actions workflow: CELD quality gates, run #34 — successful.
+- CI run evidence: https://github.com/ha7062536-cloud/CELD/actions/runs/47547289134
 - Frontend dependency installation and TypeScript type-check: passed.
 - Locked .NET dependency restore: passed.
-- Server tests: 4 passed, 0 failed, 0 skipped.
-- API acceptance checks: passed, including authentication, CSRF, role and ownership enforcement, lifecycle operations, concurrent reservation attempts, and local SQLite restart persistence.
-- Render deployment: successful and Live on the same commit SHA.
-- Manual deployed verification: Student and Staff sign-in, catalog access, and the reservation/pickup/return workflow were confirmed.
+- Server tests: passed.
+- API acceptance checks: passed.
+- All workflow steps completed successfully.
+- Render automatically deployed commit `87a1238`, matching the verified GitHub revision.
+- Manual deployed verification previously confirmed Student and Staff sign-in, catalog access, and the reserve, pickup, and return workflow.
 
 ### Remaining limitations and evidence
 
 - Deployed reservation retention after a Render service restart is not satisfied on the current Free instance. Reservation records were lost after restart.
-- The current Render service does not have the persistent disk configured in the repository's deployment blueprint. A paid persistent-disk plan requires instructor approval before implementation.
-- Anonymous Visitor behavior, full UI loading/empty/failure review, keyboard and screen-reader accessibility, independent clean-checkout setup, deliberate CI failure demonstration, and instructor-approved performance environment remain to be verified.
-- Performance measurements currently cover provider-backed data operations, not full HTTP latency.
+- The current Render service does not have a persistent disk. A paid persistent-disk plan requires instructor approval before implementation.
+- Anonymous Visitor behavior, full UI loading/empty/failure review, keyboard and screen-reader accessibility, and independent clean-checkout setup remain to be verified.
+- A deliberately failing CI check followed by a corrected passing run remains to be demonstrated.
+- Performance measurements currently cover provider-backed data operations, not full HTTP latency. An instructor-approved performance environment remains pending.
+- Deployed record retention must be re-tested if persistent storage is approved and configured.
 
 ### Release decision
 
-The application is deployed and its principal Student and Staff workflows have been manually verified. CI is passing for the identified release commit. However, deployed data retention and the remaining manual acceptance criteria are open limitations and must not be represented as fully satisfied.
+The application is deployed and Live on Render. GitHub Actions run #34 passed for commit `87a12380fe5bd6713612be920eeabe9e876f8222`, and Render is running the matching revision. The principal Student and Staff workflows have been manually verified.
+
+The release has documented limitations, particularly data retention on Render Free and outstanding manual acceptance criteria. These items remain open and must not be represented as fully satisfied.
