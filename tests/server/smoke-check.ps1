@@ -1,8 +1,8 @@
-		Assert-Status {
+		Assert-Status -Request {
 			Invoke-RestMethod "$baseUrl/api/staff/reservations/$($reservation.id)/return" `
 				-Method Post -WebSession $staffSession `
 				-Headers @{ 'X-CSRF-TOKEN' = (Get-CsrfToken $staffSession) }
-		} 409
+		} -ExpectedStatus 409
 		$unchangedReservation = Invoke-RestMethod "$baseUrl/api/staff/reservations/$($reservation.id)" `
 			-WebSession $staffSession
 		if ($unchangedReservation.status -ne 'Returned' -or $unchangedReservation.history.Count -ne 3) {
@@ -60,9 +60,9 @@
 		$signOutToken = Get-CsrfToken $studentSession
 		Invoke-RestMethod "$baseUrl/api/auth/sign-out" -Method Post `
 			-WebSession $studentSession -Headers @{ 'X-CSRF-TOKEN' = $signOutToken } | Out-Null
-		Assert-Status {
+		Assert-Status -Request {
 			Invoke-RestMethod "$baseUrl/api/reservations/mine" -WebSession $studentSession
-		} 401
+		} -ExpectedStatus 401
 
 		Stop-Process -Id $server.Id -Force
 		$server.WaitForExit(10000) | Out-Null
