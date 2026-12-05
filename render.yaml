@@ -1,0 +1,23 @@
+
+services:
+  - type: web
+    name: celd-demo
+    runtime: docker
+    plan: starter
+    branch: deployment/render-setup
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    disk:
+      name: celd-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ConnectionStrings__CeldDatabase
+        value: Data Source=/var/data/celd.db
+      - key: CELD_SEED_STUDENT_PASSWORD
+        sync: false
+      - key: CELD_SEED_STUDENT2_PASSWORD
+        sync: false
+      - key: CELD_SEED_STAFF_PASSWORD
+        sync: false

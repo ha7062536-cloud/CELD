@@ -1,0 +1,82 @@
+# Requirements Traceability Matrix
+
+This matrix maps the proposed CELD SRS v1.1.1 to implementation and repeatable checks. A local pass on an uncommitted working tree is not a release result: the verified-revision field must be updated to the commit SHA after the change is committed. A requirement without executed evidence remains unverified.
+
+**Verification identifiers**
+
+- `SMOKE`: `tests/server/smoke-check.ps1` exercises the HTTP API, CSRF, role checks, lifecycle operations, duplicate conflicts, and concurrent reservation attempts.
+- `ATOMIC`: `History_insert_failure_rolls_back_reservation_status_change` forces the SQLite history insert to fail.
+- `PERF`: `Catalog_and_reservation_queries_meet_two_second_warm_bound` uses 50 Items and 100 historical Reservations.
+- `MANUAL`: UI, documentation, accessibility, and deployed-release procedures described in the SRS.
+- `CI`: GitHub Actions workflow run for the source revision.
+
+| Requirement | Implementation | Verification | Result / evidence | Verified revision |
+|---|---|---|---|---|
+| FR-AUT-001 | `src/server/Api/AuthEndpoints.cs`; `src/server/Data/UserAccount.cs` | SMOKE valid and invalid sign-in | Pass locally: valid role sign-in and generic invalid-account `401` | Pending commit SHA |
+| FR-AUT-002 | `src/server/Api/AuthEndpoints.cs` | SMOKE sign-out/session check | Pass locally: protected request after sign-out returns `401` | Pending commit SHA |
+| FR-AUT-003 | `src/client/src/App.tsx` | MANUAL authenticated navigation/role display | Pending execution | Pending commit SHA |
+| FR-CAT-001 | `src/server/Api/EquipmentEndpoints.cs`; `src/server/Data/Items/ItemData.cs` | SMOKE catalog | Partial: authenticated list/details exercised; anonymous Visitor check pending | Pending commit SHA |
+| FR-CAT-002 | `src/server/Data/Items/ItemData.cs`; `src/client/src/App.tsx` | `Catalog_name_search_is_case_insensitive`; MANUAL category/empty state | Partial: mixed-case name search passes; category/no-match UI review pending | Pending commit SHA |
+| FR-CAT-003 | `src/server/Api/EquipmentEndpoints.cs`; `src/server/Data/Items/ItemData.cs` | MANUAL details and missing Item | Pending execution | Pending commit SHA |
+| FR-RES-001 | `src/server/Api/ReservationEndpoints.cs`; `src/server/Data/Reservations/ReservationData.cs` | SMOKE reserve + history | Pass locally: creates `Reserved` record and initial event | Pending commit SHA |
+| FR-RES-002 | `src/server/Api/ReservationEndpoints.cs`; `src/server/Data/Reservations/ReservationData.cs` | MANUAL own reservation list/detail | Pending execution | Pending commit SHA |
+| FR-RES-003 | `src/server/Api/ReservationEndpoints.cs`; `src/server/Data/Reservations/ReservationData.cs` | SMOKE cancellation | Pass locally: cancellation persists and item becomes available | Pending commit SHA |
+| FR-RES-004 | `src/server/Api/LendingEndpoints.cs`; `src/server/Data/Reservations/ReservationData.cs` | SMOKE staff list and status filter | Pass locally: status filter and invalid filter rejection exercised | Pending commit SHA |
+| FR-RES-005 | `src/server/Api/LendingEndpoints.cs`; `src/server/Data/Reservations/ReservationData.cs` | SMOKE pickup | Pass locally: `Reserved → CheckedOut` with history | Pending commit SHA |
+| FR-RES-006 | `src/server/Api/LendingEndpoints.cs`; `src/server/Data/Reservations/ReservationData.cs` | SMOKE return | Pass locally: `CheckedOut → Returned`; item becomes available | Pending commit SHA |
+| FR-RES-007 | `src/server/Data/Reservations/ReservationData.cs`; `src/server/Contracts/ReservationResponse.cs` | SMOKE lifecycle event counts | Pass locally: event counts verified for reserve, pickup, return, cancel, and rejected repeated return | Pending commit SHA |
+| FR-ERR-001 | `src/server/Infrastructure/ErrorHandling.cs`; `src/server/Program.cs`; `src/server/Api/AuthEndpoints.cs` | SMOKE expected 400/401/403/404/409 cases | Pass locally: invalid CSRF/body, invalid login, role/owner denial, and state conflict categories | Pending commit SHA |
+| FR-ERR-002 | `src/client/src/App.tsx` | MANUAL loading/empty/success/failure states | Loading state and browser review pending | Pending commit SHA |
+| BR-AUT-001 | `src/server/Infrastructure/SessionSecurity.cs`; `src/server/Api/ReservationEndpoints.cs`; `src/server/Api/LendingEndpoints.cs` | Code review + SMOKE actor/role checks | Pass locally: actor identity comes from authenticated claims; roles enforced by API | Pending commit SHA |
+| BR-AUT-002 | `src/server/Api/ReservationEndpoints.cs`; `src/server/Data/Reservations/ReservationData.cs` | SMOKE cross-owner get/cancel attempts | Pass locally: both requests return `404` | Pending commit SHA |
+| BR-AUT-003 | `src/server/Api/LendingEndpoints.cs` | SMOKE role tests | Pass locally: Student denied staff queue and pickup; Staff denied Student reservation | Pending commit SHA |
+| BR-RES-001 | `src/server/Data/Reservations/ReservationData.cs` | SMOKE reserve available/unavailable item | Pass locally: available reserve succeeds; competing reserve conflicts | Pending commit SHA |
+| BR-RES-002 | `src/server/Data/CeldDbContext.cs` | SMOKE simultaneous Student requests | Pass locally: simultaneous responses were `201` and `409` | Pending commit SHA |
+| BR-RES-003 | `src/server/Data/Reservations/ReservationData.cs` | SMOKE legal and repeated transitions | Pass locally: legal path succeeds; repeated return is rejected | Pending commit SHA |
+| BR-RES-004 | `src/server/Data/Reservations/ReservationData.cs`; `src/server/Data/History/HistoryData.cs` | ATOMIC failed history insert rollback | Pass locally: forced insert failure leaves `Reserved` and one original event | Pending commit SHA |
+| BR-RES-005 | `src/server/Data/CeldDbContext.cs`; reservation lifecycle | SMOKE reserve after return/cancel | Pass locally: item is available after return/cancel and can be reserved again | Pending commit SHA |
+| BR-RES-006 | `src/server/Data/Reservations/ReservationData.cs` | SMOKE repeated return and conflict response | Pass locally: rejected repeated return leaves status and event count unchanged | Pending commit SHA |
+| BR-RES-007 | `src/server/Data/Items/ItemData.cs`; `src/client/src/App.tsx` | SMOKE/API re-read after operation | Pass locally: authoritative availability checked after reserve, return, and cancel | Pending commit SHA |
+| BR-RES-008 | Reservation API exposes no delete/reactivate operation | API contract review | No delete/reactivate route found; verify on release | Pending commit SHA |
+| DR-001 | `src/server/Data/Items/EquipmentItem.cs`; `src/server/Data/CeldDbContext.cs` | ATOMIC/PERF schema setup | Pass locally: schema and 50 distinct items exercised | Pending commit SHA |
+| DR-002 | `src/server/Data/UserAccount.cs`; `src/server/Data/SeedData.cs` | SMOKE seeded accounts/password verification | Pass locally: two Student and one Staff accounts authenticate using generated secrets | Pending commit SHA |
+| DR-003 | `src/server/Data/Reservations/Reservation.cs` | SMOKE reservation workflow | Pass locally: reserve, return, cancellation, and retained records | Pending commit SHA |
+| DR-004 | `src/server/Data/History/HistoryEvent.cs`; `src/server/Data/History/HistoryData.cs` | SMOKE + ATOMIC | Pass locally: actor/status events persist; failed event insert rolls back | Pending commit SHA |
+| DR-005 | `src/server/Data/CeldDbContext.cs`; `render.yaml` | SMOKE local restart; MANUAL deployed restart | Local file-backed restart pass; Render deployment not run | Pending commit SHA |
+| DR-006 | `src/server/Data/Items/ItemData.cs`; `src/server/Data/CeldDbContext.cs` | SMOKE availability refresh | Pass locally: availability re-read after reserve/return/cancel | Pending commit SHA |
+| NFR-SEC-001 | Endpoint role policies and owner-scoped reservation queries | SMOKE role and cross-owner checks | Pass locally: forbidden roles receive `403`; another Student's records return `404` | Pending commit SHA |
+| NFR-SEC-002 | `src/server/Program.cs`; `src/server/Infrastructure/CsrfProtection.cs`; secret-based seeding | SMOKE missing/invalid token; deploy HTTPS review | Local missing/invalid-token pass; deployed Secure-cookie/HTTPS verification pending | Pending commit SHA |
+| NFR-REL-001 | SQLite filtered unique index in `src/server/Data/CeldDbContext.cs` | SMOKE concurrent two-Student HTTP requests | Pass locally: exactly one `201` and one controlled `409` | Pending commit SHA |
+| NFR-REL-002 | EF transactions; `render.yaml` persistent disk | ATOMIC + SMOKE local restart + MANUAL deployed restart | Atomic rollback and local restart pass; deployed retention unverified | Pending commit SHA |
+| NFR-USAB-001 | `src/client/src/App.tsx`; `src/client/src/styles.css` | MANUAL keyboard and screen-reader review | Pending execution | Pending commit SHA |
+| NFR-PERF-001 | `tests/server/ReservationDataTests.cs` | PERF warm catalog and reservation-list data operations | Partial local result: 50 Items/100 history; 1 ms and 3 ms; HTTP latency and instructor-approved environment pending | Pending commit SHA |
+| NFR-TEST-001 | Server tests and HTTP smoke script | CI + ATOMIC + SMOKE | Pass locally: tests and provider-backed API workflow executed; GitHub CI evidence pending | Pending commit SHA |
+| NFR-TEST-002 | `tests/server/smoke-check.ps1`; `tests/e2e/README.md` | SMOKE full workflow + negative path | Pass locally: Reserve → Pickup → Return and negative paths executed | Pending commit SHA |
+| NFR-TRC-001 | This matrix | Review every row against SRS v1.1.1 | Matrix populated; unverified obligations and SHA binding explicitly open | Pending commit SHA |
+| NFR-DOC-001 | `README.md`; `docs/architecture/api-contract.md`; ADRs; operations docs | MANUAL clean-checkout review | Partial: setup, contract, ADR, and operations docs added; independent clean-checkout review pending | Pending commit SHA |
+| NFR-CI-001 | `.github/workflows/build.yml`; `global.json`; `.nvmrc`; npm and NuGet lockfiles | CI passing and deliberately failing workflow run | Locked dependency/toolchain workflow configured; GitHub run and deliberate-failure evidence pending | Pending commit SHA |
+| NFR-DEP-001 | `Dockerfile`; `render.yaml`; operations docs | MANUAL deployed auth/workflow/SHA/recovery | Deployment and instructor approval pending | Pending commit SHA |
+| AC-01 | Equipment API and catalog UI | MANUAL anonymous search/detail/no-match | Pending execution | Pending commit SHA |
+| AC-02 | Authentication API and cookie configuration | SMOKE sign-in/sign-out + session checks | Pass locally; deployed cookie behavior pending | Pending commit SHA |
+| AC-03 | Reservation API | SMOKE reserve and unavailable state | Pass locally: item becomes unavailable and duplicate is refused | Pending commit SHA |
+| AC-04 | Filtered unique index | SMOKE concurrent reservation requests | Pass locally: simultaneous responses `201` and `409` | Pending commit SHA |
+| AC-05 | Owner-scoped reservation endpoints | SMOKE cross-owner read/cancel | Pass locally: both cross-owner operations refused without details | Pending commit SHA |
+| AC-06 | Cancellation operation | SMOKE cancel and retained history | Pass locally: status/event retained and item released | Pending commit SHA |
+| AC-07 | Staff pickup endpoint | SMOKE pickup and role rejection | Pass locally: Staff pickup succeeds; Student pickup and Staff reserve refused | Pending commit SHA |
+| AC-08 | Staff return endpoint | SMOKE return and re-reservation | Pass locally: returned item available and re-reserved | Pending commit SHA |
+| AC-09 | Lifecycle validation and error middleware | SMOKE repeated/out-of-order operation | Pass locally: repeated return conflicts without new event | Pending commit SHA |
+| AC-10 | EF transaction and history persistence | ATOMIC forced insert failure | Pass locally: status and event remain at prior state | Pending commit SHA |
+| AC-11 | Client UI and error handling | MANUAL loading/empty/failure/accessibility review | Pending execution | Pending commit SHA |
+| AC-12 | Test suite and this matrix | CI + documented source-revision results | Partial local pass: tests executed; source revision not committed and CI evidence pending | Pending commit SHA |
+| AC-13 | README, API contract, ADRs, setup docs | Clean-checkout setup by an independent reviewer | Pending execution | Pending commit SHA |
+| AC-14 | GitHub Actions required checks | Failed required check followed by corrected passing run | GitHub run evidence pending | Pending commit SHA |
+| AC-15 | Render deployment configuration | Live reserve/pickup/return and restart-retention check | Partial: local restart pass; deployed workflow/release SHA pending | Pending commit SHA |
+| AC-16 | Performance test | PERF with 50 Items / 100 history records | Partial local result: data operations meet bound; HTTP timing/approved environment pending | Pending commit SHA |
+
+## Release evidence still required
+
+- Execute checks on a clean checkout and attach output to an immutable commit SHA.
+- Run the GitHub workflow, including a deliberate failing-check demonstration followed by a corrected run.
+- Obtain instructor approval for the Render target and paid persistent-disk plan.
+- Deploy, record the exact release SHA, run the workflow, and verify record retention after restart.
+- Complete the UI keyboard/accessibility review and document any unmet SRS requirement.

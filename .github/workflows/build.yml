@@ -1,19 +1,26 @@
-name: Build CELD
+name: CELD quality gates
 
 on:
   push:
   pull_request:
 
 jobs:
-  build:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 9.0.321
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install
-      - run: dotnet build CELD.csproj
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: dotnet restore tests/server/CELD.Server.Tests.csproj --locked-mode
+      - run: dotnet test tests/server/CELD.Server.Tests.csproj --configuration Release --no-restore
+      - name: Run API acceptance checks
+        shell: pwsh
+        run: ./tests/server/smoke-check.ps1 -Configuration Release

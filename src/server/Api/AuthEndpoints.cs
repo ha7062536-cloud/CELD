@@ -23,7 +23,9 @@ public static class AuthEndpoints
 			var account = await database.UserAccounts.AsNoTracking().SingleOrDefaultAsync(user => user.Email == email);
 			if (account is null || !account.VerifyPassword(request.Password))
 			{
-				return Results.Unauthorized();
+				return Results.Json(
+					new { error = "Email or password is incorrect." },
+					statusCode: StatusCodes.Status401Unauthorized);
 			}
 
 			var claims = new[]

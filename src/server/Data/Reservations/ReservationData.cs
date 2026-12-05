@@ -52,9 +52,21 @@ public sealed class ReservationData(CeldDbContext database, HistoryData historyD
 	public Task<ReservationResponse?> GetForStudentAsync(int reservationId, int studentId) =>
 			GetResponseAsync(reservationId, reservation => reservation.StudentId == studentId);
 
-	public async Task<IReadOnlyList<ReservationResponse>> ListForStaffAsync()
+	public async Task<IReadOnlyList<ReservationResponse>> ListForStaffAsync(string? status = null)
 	{
-		var reservations = await WithDetails()
+		var query = WithDetails();
+		if (!string.IsNullOrWhiteSpace(status))
+		{
+			if (!Enum.TryParse<ReservationStatus>(status, ignoreCase: true, out var parsedStatus)
+					|| !Enum.IsDefined(parsedStatus))
+			{
+				throw new AppException(StatusCodes.Status400BadRequest, "A valid reservation status is required.");
+			}
+
+			query = query.Where(reservation => reservation.Status == parsedStatus);
+		}
+
+		var reservations = await query
 				.OrderByDescending(reservation => reservation.CreatedAtUtc)
 				.ToListAsync();
 		return reservations.Select(ToResponse).ToList();

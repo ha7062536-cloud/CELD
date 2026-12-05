@@ -1,5 +1,6 @@
 using Celd.Server.Data.Reservations;
 using Celd.Server.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Celd.Server.Api;
 
@@ -10,8 +11,8 @@ public static class LendingEndpoints
 		var group = endpoints.MapGroup("/api/staff/reservations")
 				.RequireAuthorization(policy => policy.RequireRole("Staff"));
 
-		group.MapGet("/", async (ReservationData reservations) =>
-				Results.Ok(await reservations.ListForStaffAsync()));
+		group.MapGet("/", async ([FromQuery] string? status, ReservationData reservations) =>
+				Results.Ok(await reservations.ListForStaffAsync(status)));
 
 		group.MapGet("/{id:int}", async (int id, ReservationData reservations) =>
 		{

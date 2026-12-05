@@ -5,6 +5,7 @@ using Celd.Server.Data.History;
 using Celd.Server.Data.Items;
 using Celd.Server.Data.Reservations;
 using Celd.Server.Infrastructure;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -85,7 +86,8 @@ builder.Services
             context.Response.StatusCode =
                 StatusCodes.Status401Unauthorized;
 
-            return Task.CompletedTask;
+            return context.Response.WriteAsJsonAsync(
+                new { error = "Authentication is required." });
         };
 
         options.Events.OnRedirectToAccessDenied = context =>
@@ -93,11 +95,23 @@ builder.Services
             context.Response.StatusCode =
                 StatusCodes.Status403Forbidden;
 
-            return Task.CompletedTask;
+            return context.Response.WriteAsJsonAsync(
+                new { error = "You are not authorized to perform this action." });
         };
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.Name = "celd-antiforgery";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy =
+        builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+});
 
 // --------------------------------------------------
 // DEPENDENCY INJECTION
@@ -124,6 +138,7 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<CsrfProtection>();
 
 // --------------------------------------------------
 // API ENDPOINTS
@@ -132,10 +147,19 @@ app.UseAuthorization();
 app.MapGet("/api/health", () =>
     Results.Ok(new { status = "ok" }));
 
+app.MapGet("/api/auth/csrf-token", (HttpContext context, IAntiforgery antiforgery) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Results.Ok(new { requestToken = tokens.RequestToken });
+});
+
 app.MapAuthEndpoints();
 app.MapEquipmentEndpoints();
 app.MapReservationEndpoints();
 app.MapLendingEndpoints();
+app.MapFallback("/api/{**path}", () =>
+    Results.NotFound(new { error = "API endpoint was not found." }));
 
 // --------------------------------------------------
 // REACT FRONTEND FALLBACK
@@ -154,7 +178,7 @@ using (var scope = app.Services.CreateScope())
 
     await database.Database.EnsureCreatedAsync();
 
-    await SeedData.InitializeAsync(database);
+    await SeedData.InitializeAsync(database, builder.Configuration);
 }
 
 // --------------------------------------------------

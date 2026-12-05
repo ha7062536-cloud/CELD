@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Antiforgery;
 
 namespace Celd.Server.Infrastructure;
 
@@ -19,6 +20,11 @@ public sealed class ErrorHandling(RequestDelegate next, ILogger<ErrorHandling> l
 		{
 			context.Response.StatusCode = StatusCodes.Status400BadRequest;
 			await context.Response.WriteAsJsonAsync(new { error = "The request body was invalid." });
+		}
+		catch (AntiforgeryValidationException)
+		{
+			context.Response.StatusCode = StatusCodes.Status400BadRequest;
+			await context.Response.WriteAsJsonAsync(new { error = "A valid CSRF token is required." });
 		}
 		catch (DbUpdateConcurrencyException)
 		{

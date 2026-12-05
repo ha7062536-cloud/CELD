@@ -1,12 +1,14 @@
 # CELD Requirements
 
-This student demo implements the logical operations from the supplied CELD guide: sign in/out, equipment search/details, student reserve/list/details/cancel, and staff list/details/pickup/return.
+The current implementation is being aligned with the proposed CELD SRS v1.1.1. The repository-owned [Requirements Traceability Matrix](traceability.md) is the source for requirement-to-code mappings, test identifiers, observed results, and revision status.
 
-Core behavior:
+The core lifecycle behavior is implemented as explicit operations:
 
-- Only authenticated students can reserve or cancel their own reservations.
-- Only staff can see the full lending queue and record pickup/return.
-- The only lifecycle transitions are Reserved to Cancelled, Reserved to CheckedOut, and CheckedOut to Returned.
-- Equipment is unavailable while Reserved or CheckedOut.
-- Reservation state and its actor/UTC history event are saved in one EF Core unit of work and database transaction.
-- SQLite enforces at most one active reservation per physical item; stale reservation updates use an EF concurrency token.
+- Students may reserve available equipment and view/cancel only their own reservations.
+- Staff may inspect the lending queue, filter by status, and record pickup/return.
+- The only successful transitions are `Reserved → Cancelled`, `Reserved → CheckedOut`, and `CheckedOut → Returned`.
+- Items are unavailable while Reserved or CheckedOut; SQLite's filtered unique index enforces one active reservation per physical item.
+- Reservation state and corresponding actor/time history events persist in a single transaction.
+- State-changing cookie-authenticated API requests require an antiforgery token.
+
+The SRS identifies additional completion evidence that is not yet available: instructor approval, live deployment and release SHA verification, GitHub Actions run evidence (including a deliberate failure demonstration), accessibility/clean-checkout review, and full HTTP performance results in the approved environment. These are explicitly marked in the matrix rather than reported as passed.

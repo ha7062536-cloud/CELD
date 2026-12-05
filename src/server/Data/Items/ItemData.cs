@@ -12,10 +12,10 @@ public sealed class ItemData(CeldDbContext database)
 		var items = database.EquipmentItems.AsNoTracking();
 		if (!string.IsNullOrWhiteSpace(query))
 		{
-			var search = query.Trim();
-			items = items.Where(item => item.Name.Contains(search)
-					|| item.AssetCode.Contains(search)
-					|| item.Description.Contains(search));
+			var search = query.Trim().ToLowerInvariant();
+			items = items.Where(item => item.Name.ToLower().Contains(search)
+					|| item.AssetCode.ToLower().Contains(search)
+					|| item.Description.ToLower().Contains(search));
 		}
 
 		if (!string.IsNullOrWhiteSpace(category))

@@ -22,7 +22,15 @@ type Reservation = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, { ...init, credentials: 'include' });
+  const headers = new Headers(init?.headers);
+  if (init?.method && init.method !== 'GET' && init.method !== 'HEAD') {
+    const tokenResponse = await fetch('/api/auth/csrf-token', { credentials: 'include' });
+    if (!tokenResponse.ok) throw new Error(`Could not obtain a CSRF token (${tokenResponse.status}).`);
+    const token = await tokenResponse.json() as { requestToken: string };
+    headers.set('X-CSRF-TOKEN', token.requestToken);
+  }
+
+  const response = await fetch(path, { ...init, headers, credentials: 'include' });
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { error?: string } | null;
     throw new Error(body?.error ?? `Request failed (${response.status}).`);
@@ -35,6 +43,7 @@ function App() {
   const [actor, setActor] = useState<Actor | null>(null);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All equipment');
   const [error, setError] = useState('');
@@ -44,7 +53,9 @@ function App() {
     const [items, currentReservations] = await Promise.all([
       request<Equipment[]>(`/api/equipment?q=${encodeURIComponent(search)}&category=${encodeURIComponent(category === 'All equipment' ? '' : category)}`),
       currentActor
-        ? request<Reservation[]>(currentActor.role === 'Staff' ? '/api/staff/reservations' : '/api/reservations/mine')
+        ? request<Reservation[]>(currentActor.role === 'Staff'
+          ? `/api/staff/reservations${statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : ''}`
+          : '/api/reservations/mine')
         : Promise.resolve([])
     ]);
     setEquipment(items);
@@ -209,7 +220,7 @@ function App() {
                 <label>Password<input name="password" type="password" autoComplete="current-password" required placeholder="Your password" /></label>
                 <button className="button button-accent" type="submit" disabled={busy}>Sign in <span aria-hidden="true">↗</span></button>
               </form>
-              <div className="demo-login"><strong>Demo accounts</strong><span>student@celd.edu · Student123!</span><span>staff@celd.edu · Staff123!</span></div>
+              <div className="demo-login">Use an account provisioned by your CELD administrator.</div>
             </section>
           ) : (
             <section className="reservation-panel">
@@ -217,6 +228,31 @@ function App() {
                 <div><p className="eyebrow">{actor.role === 'Staff' ? 'LENDING DESK' : 'YOUR ACCOUNT'}</p><h2>{actor.role === 'Staff' ? 'Reservations' : 'My reservations'}</h2></div>
                 <span className="item-count">{reservations.length}</span>
               </div>
+              {actor.role === 'Staff' && (
+                <label>
+                  Filter reservations by status
+                  <select
+                    value={statusFilter}
+                    onChange={async event => {
+                      const selectedStatus = event.target.value;
+                      setStatusFilter(selectedStatus);
+                      setError('');
+                      try {
+                        const query = selectedStatus ? `?status=${encodeURIComponent(selectedStatus)}` : '';
+                        setReservations(await request<Reservation[]>(`/api/staff/reservations${query}`));
+                      } catch (cause) {
+                        setError(cause instanceof Error ? cause.message : 'Could not filter reservations.');
+                      }
+                    }}
+                  >
+                    <option value="">All statuses</option>
+                    <option value="Reserved">Reserved</option>
+                    <option value="CheckedOut">Checked out</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Returned">Returned</option>
+                  </select>
+                </label>
+              )}
               {reservations.length === 0 && <p className="empty-state">{actor.role === 'Staff' ? 'No reservations yet.' : 'You have no reservations yet.'}</p>}
               <div className="reservation-list">
                 {reservations.map(reservation => (
