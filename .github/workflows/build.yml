@@ -17,7 +17,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+          
+      - name: Demonstrate CI failure
+        run: exit 1
       - run: npm ci
+      
       - run: npm run typecheck
       - run: dotnet restore tests/server/CELD.Server.Tests.csproj --locked-mode
       - run: dotnet test tests/server/CELD.Server.Tests.csproj --configuration Release --no-restore
