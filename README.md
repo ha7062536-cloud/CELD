@@ -4,7 +4,7 @@ Small campus equipment lending demo using ASP.NET Core, EF Core with SQLite, and
 
 ## Run locally
 
-Install the .NET SDK version in [`global.json`](global.json) and Node.js version in [`.nvmrc`](.nvmrc). From this folder, provision first-run seed passwords through .NET user-secrets:
+Install the .NET 9 SDK and Node.js 20 or newer. From this folder, run:
 
 ```powershell
 dotnet user-secrets set "CELD_SEED_STUDENT_PASSWORD" (Read-Host "Student password") --project CELD.csproj
@@ -40,4 +40,6 @@ See the [API contract](docs/architecture/api-contract.md), [architecture decisio
 - `src/server`: Profile E API, data operations, EF Core model, and SQLite setup.
 - `tests`: provider-backed reservation tests and repeatable API acceptance checks.
 - `docs`: requirements, architecture, quality and operations notes.
-- `.github/workflows`: client type-check, server tests, build, and API acceptance gates.
+- `.github/workflows`: build checks.
+
+For deployment, replace the demo users, development schema creation, and local SQLite file with an appropriately secured setup and checked-in EF Core migrations.
