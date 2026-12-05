@@ -18,8 +18,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           
-      - name: Demonstrate CI failure
-        run: exit 1
+      
       - run: npm ci
       
       - run: npm run typecheck
