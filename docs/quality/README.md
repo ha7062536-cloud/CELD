@@ -1,19 +1,57 @@
 # Quality and Verification
 
-## Local checks
+## Automated checks
 
-Run `npm run typecheck`, `dotnet test tests/server/CELD.Server.Tests.csproj`, and `./tests/server/smoke-check.ps1`. The server test project builds the frontend through the main project build target.
+Run the following commands from the repository root:
 
-The smoke check validates authentication, missing/invalid CSRF, role and ownership enforcement, staff status filtering, illegal transitions, concurrent reservations, availability refresh, lifecycle history, and local SQLite retention after an application restart. The server tests force a history-write failure and time warm catalog/staff-list data operations after warm-up with file-backed SQLite.
+```powershell
+npm ci
+npm run typecheck
+dotnet restore tests/server/CELD.Server.Tests.csproj --locked-mode
+dotnet test tests/server/CELD.Server.Tests.csproj --configuration Release --no-restore
+./tests/server/smoke-check.ps1 -Configuration Release
+```
 
-## Latest local run
+The smoke check validates authentication, CSRF rejection, role and ownership enforcement, staff reservation operations, invalid lifecycle transitions, concurrent reservation attempts, availability refresh, lifecycle history, and local SQLite retention after an application restart.
 
-- Run date: 2026-12-04.
-- Server tests: 3 passed, 0 failed.
-- Performance fixture: 50 Items, 100 historical Reservations; warm file-backed SQLite catalog query 1 ms and staff reservation-list query 3 ms.
-- API acceptance script: passed; concurrent HTTP attempts returned `409, 201` (one controlled rejection, one reservation accepted), and local database records survived an application restart.
-- Build and client type-check: passed with 0 .NET warnings and 0 errors.
-- Environment: Windows; .NET SDK 9.0.321; Node.js 26.14.0; SQLite.
-- Revision: uncommitted working tree; no release SHA is claimed.
+The server test project includes atomic history-write failure verification and performance tests using file-backed SQLite.
 
-The performance values measure the provider-backed data operations, not full HTTP latency, and have not been accepted by the instructor as the official environment. Local restart verification does not establish deployed persistence. See the [traceability matrix](../requirements/traceability.md) for all remaining evidence and blockers.
+## Verified GitHub Actions run
+
+- Workflow: CELD quality gates.
+- Run: #21.
+- Result: successful.
+- Verified commit: `0c6266ff01f2b58fddbd258b74cc4b33dfa209cd`.
+- Frontend dependency installation: passed.
+- TypeScript type-check: passed.
+- Locked .NET restore: passed.
+- Server tests: 4 passed, 0 failed, 0 skipped.
+- API acceptance checks: passed.
+- Total workflow result: success.
+
+## Deployment verification
+
+- Platform: Render.
+- Service: `celd-demo`.
+- Deployment status: Live.
+- Deployed commit: `0c6266f`.
+- Manual checks: Student and Staff sign-in, catalog access, and the reservation, pickup, and return workflow were confirmed.
+
+## Performance evidence and limitations
+
+The existing performance fixture uses 50 equipment items and 100 historical reservations. Previously recorded warm file-backed SQLite data-operation measurements were 1 ms for the catalog query and 3 ms for the staff reservation-list query.
+
+These measurements represent provider-backed data operations, not full HTTP response latency. They have not been accepted by the instructor as the official performance environment.
+
+Local SQLite restart persistence passed in the automated acceptance check. However, the current Render Free deployment did not retain reservation records after a service restart. Deployed persistence remains an open limitation because the current service does not have a persistent disk.
+
+## Remaining verification work
+
+- Verify anonymous Visitor behavior and catalog no-match states.
+- Complete UI loading, empty, failure, keyboard, and screen-reader review.
+- Perform an independent clean-checkout setup review.
+- Demonstrate a deliberately failing CI check followed by a corrected passing run.
+- Obtain instructor approval for the Render target and paid persistent-disk plan.
+- Verify deployed record retention after restart if persistent storage is approved.
+
+See the [requirements traceability matrix](../requirements/traceability.md) for requirement-level evidence and outstanding acceptance criteria.
