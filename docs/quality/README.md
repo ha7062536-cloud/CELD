@@ -19,15 +19,18 @@ The server test project includes atomic history-write failure verification and p
 ## Verified GitHub Actions run
 
 - Workflow: CELD quality gates.
-- Run: #21.
+- Latest verified run: #33.
 - Result: successful.
-- Verified commit: `0c6266ff01f2b58fddbd258b74cc4b33dfa209cd`.
-- Frontend dependency installation: passed.
-- TypeScript type-check: passed.
-- Locked .NET restore: passed.
-- Server tests: 4 passed, 0 failed, 0 skipped.
+- Verified commit SHA: `0c02c45460d068b1cbf2076373c8988712e52fb3`.
+- Frontend dependency installation (`npm ci`): passed.
+- TypeScript type-check (`npm run typecheck`): passed.
+- Locked .NET dependency restore: passed.
+- Server tests: passed.
 - API acceptance checks: passed.
+- All workflow steps completed successfully.
 - Total workflow result: success.
+
+Workflow evidence: https://github.com/ha7062536-cloud/CELD/actions/runs/47546349884
 
 ## Deployment verification
 
