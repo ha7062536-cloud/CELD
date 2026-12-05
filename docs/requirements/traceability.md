@@ -73,10 +73,26 @@ This matrix maps the proposed CELD SRS v1.1.1 to implementation and repeatable c
 | AC-15 | Render deployment configuration | Live reserve/pickup/return and restart-retention check | Partial: local restart pass; deployed workflow/release SHA pending | Pending commit SHA |
 | AC-16 | Performance test | PERF with 50 Items / 100 history records | Partial local result: data operations meet bound; HTTP timing/approved environment pending | Pending commit SHA |
 
-## Release evidence still required
+## Release evidence and remaining limitations
 
-- Execute checks on a clean checkout and attach output to an immutable commit SHA.
-- Run the GitHub workflow, including a deliberate failing-check demonstration followed by a corrected run.
-- Obtain instructor approval for the Render target and paid persistent-disk plan.
-- Deploy, record the exact release SHA, run the workflow, and verify record retention after restart.
-- Complete the UI keyboard/accessibility review and document any unmet SRS requirement.
+### Verified release
+
+- GitHub Actions workflow run: #21 — successful.
+- Verified commit SHA: `0c6266ff01f2b58fddbd258b74cc4b33dfa209cd`.
+- Frontend dependency installation and TypeScript type-check: passed.
+- Locked .NET dependency restore: passed.
+- Server tests: 4 passed, 0 failed, 0 skipped.
+- API acceptance checks: passed, including authentication, CSRF, role and ownership enforcement, lifecycle operations, concurrent reservation attempts, and local SQLite restart persistence.
+- Render deployment: successful and Live on the same commit SHA.
+- Manual deployed verification: Student and Staff sign-in, catalog access, and the reservation/pickup/return workflow were confirmed.
+
+### Remaining limitations and evidence
+
+- Deployed reservation retention after a Render service restart is not satisfied on the current Free instance. Reservation records were lost after restart.
+- The current Render service does not have the persistent disk configured in the repository's deployment blueprint. A paid persistent-disk plan requires instructor approval before implementation.
+- Anonymous Visitor behavior, full UI loading/empty/failure review, keyboard and screen-reader accessibility, independent clean-checkout setup, deliberate CI failure demonstration, and instructor-approved performance environment remain to be verified.
+- Performance measurements currently cover provider-backed data operations, not full HTTP latency.
+
+### Release decision
+
+The application is deployed and its principal Student and Staff workflows have been manually verified. CI is passing for the identified release commit. However, deployed data retention and the remaining manual acceptance criteria are open limitations and must not be represented as fully satisfied.
