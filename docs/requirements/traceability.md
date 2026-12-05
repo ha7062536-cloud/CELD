@@ -4,11 +4,11 @@ This matrix maps the proposed CELD SRS v1.1.1 to implementation and repeatable c
 
 **Latest automated verification evidence**
 
-- Verified repository revision: `969f852d1a4610c79dd9efe10ede416eea004f69`.
-- GitHub Actions: CELD quality gates, run #37 — successful.
-- Run URL: https://github.com/ha7062536-cloud/CELD/actions/runs/47550092716
+- Verified repository revision: `9e795c98f6114c7361fd5bf0d0edce5482fbabb2`.
+- GitHub Actions: CELD quality gates, run #42 — successful.
+- Run URL: https://github.com/ha7062536-cloud/CELD/actions/runs/47552198500
 - The workflow completed frontend dependency installation, TypeScript type-checking, locked .NET restore, server tests, and API acceptance checks successfully.
-- This revision contains a documentation-only update over the previously deployed application revision `1e879e4abe1df865b3002c4029c149232dcb7b0f`. Do not interpret the documentation commit as a new application deployment.
+- This revision contains a documentation-only update. The last team-confirmed deployed application revision remains `1e879e4abe1df865b3002c4029c149232dcb7b0f`. Do not interpret the documentation commit as a new application deployment.
 - Individual requirements marked pending or partial remain pending or partial until their specific manual or deployed verification is completed.
 
 
