@@ -50,12 +50,12 @@ This matrix maps the proposed CELD SRS v1.1.1 to implementation and repeatable c
 | NFR-REL-002 | EF transactions; `render.yaml` persistent disk | ATOMIC + SMOKE local restart + MANUAL deployed restart | Atomic rollback and local restart pass; deployed retention unverified | Pending commit SHA |
 | NFR-USAB-001 | `src/client/src/App.tsx`; `src/client/src/styles.css` | MANUAL keyboard and screen-reader review | Pending execution | Pending commit SHA |
 | NFR-PERF-001 | `tests/server/ReservationDataTests.cs` | PERF warm catalog and reservation-list data operations | Partial local result: 50 Items/100 history; 1 ms and 3 ms; HTTP latency and instructor-approved environment pending | Pending commit SHA |
-| NFR-TEST-001 | Server tests and HTTP smoke script | CI + ATOMIC + SMOKE | Pass locally: tests and provider-backed API workflow executed; GitHub CI evidence pending | Pending commit SHA |
+ | NFR-TEST-001 | Server tests and HTTP smoke script | CI + ATOMIC + SMOKE | Pass: GitHub Actions run #31 completed the locked restore, 4 server tests, and API acceptance checks successfully. | Final release SHA to be recorded after documentation changes are complete |
 | NFR-TEST-002 | `tests/server/smoke-check.ps1`; `tests/e2e/README.md` | SMOKE full workflow + negative path | Pass locally: Reserve → Pickup → Return and negative paths executed | Pending commit SHA |
 | NFR-TRC-001 | This matrix | Review every row against SRS v1.1.1 | Matrix populated; unverified obligations and SHA binding explicitly open | Pending commit SHA |
 | NFR-DOC-001 | `README.md`; `docs/architecture/api-contract.md`; ADRs; operations docs | MANUAL clean-checkout review | Partial: setup, contract, ADR, and operations docs added; independent clean-checkout review pending | Pending commit SHA |
 | NFR-CI-001 | `.github/workflows/build.yml`; `global.json`; `.nvmrc`; npm and NuGet lockfiles | CI passing and deliberately failing workflow run | Locked dependency/toolchain workflow configured; GitHub run and deliberate-failure evidence pending | Pending commit SHA |
-| NFR-DEP-001 | `Dockerfile`; `render.yaml`; operations docs | MANUAL deployed auth/workflow/SHA/recovery | Deployment and instructor approval pending | Pending commit SHA |
+| NFR-DEP-001 | `Dockerfile`; `render.yaml`; operations docs | MANUAL deployed auth/workflow/SHA/recovery | Partial: application is deployed on Render and Student/Staff sign-in plus reserve/pickup/return were manually confirmed. Deployed reservation retention fails after restart on the current Free service. | Final deployment SHA to be confirmed |
 | AC-01 | Equipment API and catalog UI | MANUAL anonymous search/detail/no-match | Pending execution | Pending commit SHA |
 | AC-02 | Authentication API and cookie configuration | SMOKE sign-in/sign-out + session checks | Pass locally; deployed cookie behavior pending | Pending commit SHA |
 | AC-03 | Reservation API | SMOKE reserve and unavailable state | Pass locally: item becomes unavailable and duplicate is refused | Pending commit SHA |
@@ -70,7 +70,7 @@ This matrix maps the proposed CELD SRS v1.1.1 to implementation and repeatable c
 | AC-12 | Test suite and this matrix | CI + documented source-revision results | Partial local pass: tests executed; source revision not committed and CI evidence pending | Pending commit SHA |
 | AC-13 | README, API contract, ADRs, setup docs | Clean-checkout setup by an independent reviewer | Pending execution | Pending commit SHA |
 | AC-14 | GitHub Actions required checks | Failed required check followed by corrected passing run | GitHub run evidence pending | Pending commit SHA |
-| AC-15 | Render deployment configuration | Live reserve/pickup/return and restart-retention check | Partial: local restart pass; deployed workflow/release SHA pending | Pending commit SHA |
+| AC-15 | Render deployment configuration | Live reserve/pickup/return and restart-retention check | Partial: deployed Student/Staff workflows were confirmed; reservation records were lost after service restart on Render Free. Persistent storage remains open and requires instructor approval. | Final deployment SHA to be confirmed |
 | AC-16 | Performance test | PERF with 50 Items / 100 history records | Partial local result: data operations meet bound; HTTP timing/approved environment pending | Pending commit SHA |
 
 ## Release evidence and remaining limitations
