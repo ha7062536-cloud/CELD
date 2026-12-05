@@ -26,11 +26,31 @@ dotnet test tests/server/CELD.Server.Tests.csproj
 
 Students can browse, reserve, view and cancel their own reservations. Staff can view all reservations and record pickup and return. Every state-changing API request, including sign-in, requires a CSRF token obtained from `/api/auth/csrf-token`. SQLite has a filtered unique index that prevents two active reservations for the same item.
 
+
 ## Deployment and operations
 
-Render is configured to mount a 1 GB persistent disk at `/var/data` and store SQLite at `/var/data/celd.db`. This requires a paid Render service plan. Configure the three `CELD_SEED_*_PASSWORD` values using Render's secret environment-variable settings before the first deployment; do not put account passwords in source control or public documentation. Back up the persistent disk before destructive changes and before recovery operations.
+The CELD demo is deployed on Render:
 
-The local database uses the same schema initialization path as deployment. There is no migration history yet; schema upgrades should be planned before making incompatible data-model changes. Deployment branch and source revision still need to be verified against the instructor-approved release.
+- Application URL: https://celd-demo.onrender.com
+- Service: `celd-demo`
+- Runtime: Docker
+- Deployment branch: `main`
+- Current service plan: Free
+- Database provider: SQLite
+
+The current Free service does not have a persistent disk. Its SQLite database is stored on the service filesystem, so reservation records may be lost when the service restarts or is replaced. This limitation was observed during deployment verification and is not considered resolved.
+
+The application requires the following secret environment variables to provision the initial accounts:
+
+- `CELD_SEED_STUDENT_PASSWORD`
+- `CELD_SEED_STUDENT2_PASSWORD`
+- `CELD_SEED_STAFF_PASSWORD`
+
+The Render service also uses `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` so ASP.NET Core can correctly handle forwarded HTTPS information.
+
+A persistent disk mounted at `/var/data` is a proposed improvement, not part of the current live configuration. It requires an eligible Render plan and instructor approval before implementation. See [ADR-001](docs/architecture/decisions/adr-001-persistent-sqlite.md) and the [operations notes](docs/operations/README.md).
+
+The local database uses the same schema initialization path as deployment. The application currently uses `EnsureCreated`; it does not yet have an EF Core migration history. Schema upgrades should be planned before incompatible data-model changes.
 
 See the [API contract](docs/architecture/api-contract.md), [architecture decisions](docs/architecture/decisions/), [requirements traceability matrix](docs/requirements/traceability.md), and [operations notes](docs/operations/README.md).
 
