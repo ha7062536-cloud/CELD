@@ -19,26 +19,30 @@ The server test project includes atomic history-write failure verification and p
 ## Verified GitHub Actions run
 
 - Workflow: CELD quality gates.
-- Latest verified run: #33.
+- Latest verified run: #38.
 - Result: successful.
-- Verified commit SHA: `0c02c45460d068b1cbf2076373c8988712e52fb3`.
+- Documentation revision SHA: `f1e86f715b641050aba75ea7a6a7675f475a2f3f`.
+- Workflow evidence: https://github.com/ha7062536-cloud/CELD/actions/runs/47550498377
 - Frontend dependency installation (`npm ci`): passed.
 - TypeScript type-check (`npm run typecheck`): passed.
 - Locked .NET dependency restore: passed.
 - Server tests: passed.
 - API acceptance checks: passed.
 - All workflow steps completed successfully.
-- Total workflow result: success.
 
-Workflow evidence: https://github.com/ha7062536-cloud/CELD/actions/runs/47546349884
+This run verifies the documentation revision. It does not represent a new application deployment.
 
 ## Deployment verification
 
 - Platform: Render.
 - Service: `celd-demo`.
-- Deployment status: Live.
-- Deployed commit: `0c6266f`.
-- Manual checks: Student and Staff sign-in, catalog access, and the reservation, pickup, and return workflow were confirmed.
+- Deployment URL: https://celd-demo.onrender.com
+- Deployment status: Live, as last confirmed by the team.
+- Last team-confirmed deployed application revision: `1e879e4abe1df865b3002c4029c149232dcb7b0f`.
+- Manual checks previously confirmed: Student and Staff sign-in, catalog access, and the reservation, pickup, and return workflow.
+- The later commits `969f852` and `f1e86f7` update documentation only; they must not be reported as deployed application revisions.
+
+The current Render Free service does not have a persistent disk. Reservation records were lost after a service restart. Deployed persistence remains an open limitation and requires instructor approval before any paid storage change.
 
 ## Performance evidence and limitations
 
