@@ -29,4 +29,4 @@ Verification evidence includes:
 
 AI assistance can produce incomplete, incorrect, or outdated suggestions. The team is responsible for validating all submitted code and documentation.
 
-Known limitations, including the lack of persistent storage on the current Render Free deployment and remaining manual verification work, are documented separately. AI assistance does not replace instructor approval, acceptance testing, or engineering judgment.
+Known limitations, including the lack of persistent storage on the current Render Free deployment and remaining manual verification work, are documented separately. 
