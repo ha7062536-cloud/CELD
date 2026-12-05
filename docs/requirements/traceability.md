@@ -104,6 +104,8 @@ This matrix maps the proposed CELD SRS v1.1.1 to implementation and repeatable c
 
 ### Release decision
 
-The application is deployed and Live on Render. GitHub Actions run #34 passed for commit `87a12380fe5bd6713612be920eeabe9e876f8222`, and Render is running the matching revision. The principal Student and Staff workflows have been manually verified.
+The application is deployed and Live on Render. The last application release verified before this documentation update was commit `1e879e4abe1df865b3002c4029c149232dcb7b0f`, for which GitHub Actions run #35 completed successfully. The team confirmed that Render was running that application revision.
+
+The documentation update does not change the application source code. The current release evidence must be rechecked against the latest `main` commit and its corresponding CI run before final submission.
 
 The release has documented limitations, particularly data retention on Render Free and outstanding manual acceptance criteria. These items remain open and must not be represented as fully satisfied.
