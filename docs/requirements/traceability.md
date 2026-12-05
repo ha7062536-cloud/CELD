@@ -82,15 +82,15 @@ This matrix maps the proposed CELD SRS v1.1.1 to implementation and repeatable c
 - Deployment platform: Render (`celd-demo`).
 - Deployment status: Live.
 - GitHub branch: `main`.
-- Final verified commit SHA: `87a12380fe5bd6713612be920eeabe9e876f8222`.
-- GitHub Actions workflow: CELD quality gates, run #34 — successful.
-- CI run evidence: https://github.com/ha7062536-cloud/CELD/actions/runs/47547289134
+- Final verified commit SHA: `1e879e4abe1df865b3002c4029c149232dcb7b0f`.
+- GitHub Actions workflow: CELD quality gates, run #35 — successful.
+- CI run evidence: https://github.com/ha7062536-cloud/CELD/actions/runs/47547922047
 - Frontend dependency installation and TypeScript type-check: passed.
 - Locked .NET dependency restore: passed.
 - Server tests: passed.
 - API acceptance checks: passed.
 - All workflow steps completed successfully.
-- Render automatically deployed commit `87a1238`, matching the verified GitHub revision.
+- Render deployment: the team confirmed that the Live service is running the matching revision `1e879e4`.
 - Manual deployed verification previously confirmed Student and Staff sign-in, catalog access, and the reserve, pickup, and return workflow.
 
 ### Remaining limitations and evidence
