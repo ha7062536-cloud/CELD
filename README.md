@@ -42,9 +42,9 @@ The current Free service does not have a persistent disk. Its SQLite database is
 
 The application requires the following secret environment variables to provision the initial accounts:
 
-- `CELD_SEED_STUDENT_PASSWORD`
-- `CELD_SEED_STUDENT2_PASSWORD`
-- `CELD_SEED_STAFF_PASSWORD`
+- `CELD_SEED_STUDENT_PASSWORD` (Interstudent2026)
+- `CELD_SEED_STUDENT2_PASSWORD` (Interstudent2206)
+- `CELD_SEED_STAFF_PASSWORD` (Interstaff2026)
 
 The Render service also uses `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` so ASP.NET Core can correctly handle forwarded HTTPS information.
 
