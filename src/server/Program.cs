@@ -176,10 +176,27 @@ using (var scope = app.Services.CreateScope())
     var database =
         scope.ServiceProvider.GetRequiredService<CeldDbContext>();
 
+    // Create the database if it does not exist.
     await database.Database.EnsureCreatedAsync();
 
+    // Create the login attempts table if it does not exist.
+    await database.Database.ExecuteSqlRawAsync("""
+        CREATE TABLE IF NOT EXISTS "LoginAttempts" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_LoginAttempts" PRIMARY KEY AUTOINCREMENT,
+            "Email" TEXT NOT NULL,
+            "FailedAttempts" INTEGER NOT NULL,
+            "LockedUntilUtc" TEXT NULL,
+            "UpdatedAtUtc" TEXT NOT NULL
+        );
+
+        CREATE UNIQUE INDEX IF NOT EXISTS "IX_LoginAttempts_Email"
+        ON "LoginAttempts" ("Email");
+        """);
+
+    // Initialize seed data.
     await SeedData.InitializeAsync(database, builder.Configuration);
 }
+
 
 // --------------------------------------------------
 // DEVELOPMENT BROWSER LAUNCH

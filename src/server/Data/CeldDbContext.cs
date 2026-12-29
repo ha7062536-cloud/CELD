@@ -11,6 +11,7 @@ public sealed class CeldDbContext(DbContextOptions<CeldDbContext> options) : DbC
 	public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
 	public DbSet<Reservation> Reservations => Set<Reservation>();
 	public DbSet<HistoryEvent> HistoryEvents => Set<HistoryEvent>();
+	public DbSet<LoginAttempt> LoginAttempts => Set<LoginAttempt>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -37,5 +38,9 @@ public sealed class CeldDbContext(DbContextOptions<CeldDbContext> options) : DbC
 				.WithMany()
 				.HasForeignKey(history => history.ActorId)
 				.OnDelete(DeleteBehavior.Restrict);
+
+				modelBuilder.Entity<LoginAttempt>()
+   					 .HasIndex(attempt => attempt.Email)
+    				 .IsUnique();
 	}
 }
