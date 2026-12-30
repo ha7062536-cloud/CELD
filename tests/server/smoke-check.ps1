@@ -1,3 +1,4 @@
+
 param(
 	[int]$Port = 5000,
 	[string]$Configuration = 'Debug'
@@ -66,7 +67,7 @@ try {
 	Remove-Item $serverStdoutLog, $serverStderrLog -ErrorAction SilentlyContinue
 
 	$server = Start-Process -FilePath dotnet `
-		-ArgumentList @("bin/$Configuration/net9.0/CELD.dll", '--urls', $baseUrl) `
+		-ArgumentList @("bin/$Configuration/net10.0/CELD.dll", '--urls', $baseUrl) `
 		-PassThru -NoNewWindow `
 		-RedirectStandardOutput $serverStdoutLog `
 		-RedirectStandardError $serverStderrLog
@@ -86,7 +87,7 @@ try {
 			}
 		}
 
-if (-not $ready) {
+		if (-not $ready) {
 			$stdout = if (Test-Path $serverStdoutLog) { Get-Content $serverStdoutLog -Raw } else { '(no stdout captured)' }
 			$stderr = if (Test-Path $serverStderrLog) { Get-Content $serverStderrLog -Raw } else { '(no stderr captured)' }
 			$exitDetails = if ($server.HasExited) { "Process exit code: $($server.ExitCode)." } else { 'Process remained running but health endpoint did not become ready.' }
@@ -327,7 +328,7 @@ if (-not $ready) {
 		$restartStderrLog = Join-Path ([System.IO.Path]::GetTempPath()) "celd-smoke-$PID-restart.stderr.log"
 		Remove-Item $restartStdoutLog, $restartStderrLog -ErrorAction SilentlyContinue
 		$server = Start-Process -FilePath dotnet `
-			-ArgumentList @("bin/$Configuration/net9.0/CELD.dll", '--urls', $baseUrl) `
+			-ArgumentList @("bin/$Configuration/net10.0/CELD.dll", '--urls', $baseUrl) `
 			-PassThru -NoNewWindow `
 			-RedirectStandardOutput $restartStdoutLog `
 			-RedirectStandardError $restartStderrLog
