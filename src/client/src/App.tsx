@@ -429,12 +429,7 @@ function App() {
                 </button>
               </form>
 
-              {lockoutSeconds > 0 && (
-                <div className="notice" role="status">
-                  Too many failed attempts. Please wait {countdownText}
-                  before trying again.
-                </div>
-              )}
+              
 
               <div className="demo-login">
                 Use an account provisioned by your CELD administrator.
